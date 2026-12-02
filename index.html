@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>อิ่มสุข เดลิเวอรี่ – สั่งอาหารออนไลน์</title>
+<style>
+:root{--bg:#fafafa;--card:#fff;--tx:#222;--mu:#777;--bd:#eee;--pk:#e8590c;--pk2:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141414;--card:#1f1f1f;--tx:#f2f2f2;--mu:#a0a0a0;--bd:#333;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141414;--card:#1f1f1f;--tx:#f2f2f2;--mu:#a0a0a0;--bd:#333;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+header{background:var(--pk);color:var(--pk2);padding:16px;position:sticky;top:0;z-index:5}
+.top{display:flex;justify-content:space-between;align-items:center;max-width:900px;margin:auto}
+h1{margin:0;font-size:1.3rem}
+.cartbtn{background:#fff;color:var(--pk);border:0;border-radius:20px;padding:8px 14px;font-weight:700;cursor:pointer;font-family:inherit}
+.search{max-width:900px;margin:10px auto 0}
+.search input{width:100%;padding:12px 14px;border-radius:12px;border:0;font-size:1rem;font-family:inherit;background:var(--card);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:16px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}
+.cat{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:8px 14px;cursor:pointer;font-family:inherit}
+.cat.on{background:var(--pk);color:#fff;border-color:var(--pk)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:12px}
+.rest{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;cursor:pointer}
+.rest .img{height:110px;display:flex;align-items:center;justify-content:center;font-size:3.5rem}
+.rest .in{padding:12px}
+.rest b{display:block}
+.mu{color:var(--mu);font-size:.85rem}
+.tag{display:inline-block;background:var(--pk);color:#fff;border-radius:6px;font-size:.75rem;padding:1px 7px;margin-top:4px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.ov.show{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:600px;max-height:88%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.sh{display:flex;justify-content:space-between;align-items:center}
+.x{border:0;background:none;color:var(--tx);font-size:1.5rem;cursor:pointer}
+.item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--bd)}
+.item .e{font-size:2rem}
+.item .t{flex:1}
+.add{background:var(--pk);color:#fff;border:0;border-radius:50%;width:34px;height:34px;font-size:1.2rem;cursor:pointer}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:50%;width:28px;height:28px;cursor:pointer}
+.pay{width:100%;background:var(--pk);color:#fff;border:0;border-radius:12px;padding:14px;font-size:1rem;font-weight:700;margin-top:14px;cursor:pointer;font-family:inherit}
+.row{display:flex;justify-content:space-between;padding:4px 0}
+.done{text-align:center;padding:24px 0}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><h1>🍱 อิ่มสุข เดลิเวอรี่</h1><button class="cartbtn" id="cb">🛒 ตะกร้า (0)</button></div>
+ <div class="search"><input id="q" placeholder="ค้นหาร้านอาหารหรือเมนู…"></div>
+</header>
+<main>
+ <div class="cats" id="cats"></div>
+ <div class="grid" id="grid"></div>
+<p class="mu" style="text-align:center;margin-top:24px">โปรเจกต์ตัวอย่างเพื่อการศึกษา ข้อมูลร้านและราคาเป็นข้อมูลสมมติ</p></main>
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+<script>
+const R=[
+{id:1,n:"ครัวป้าแดง",c:"อาหารไทย",e:"🍛",bg:"#ffe0b2",t:25,fee:15,r:4.8,m:[["ผัดกะเพราหมูสับไข่ดาว","🍳",60],["ต้มยำกุ้งน้ำข้น","🍲",150],["ข้าวมันไก่","🍗",55],["แกงเขียวหวานไก่","🥘",70]]},
+{id:2,n:"ก๋วยเตี๋ยวเรือสะพานแดง",c:"ก๋วยเตี๋ยว",e:"🍜",bg:"#ffcdd2",t:20,fee:10,r:4.6,m:[["ก๋วยเตี๋ยวเรือหมู","🍜",50],["เส้นเล็กต้มยำ","🌶️",60],["บะหมี่เกี๊ยวหมูแดง","🥟",65]]},
+{id:3,n:"ซูชิโนะ",c:"ญี่ปุ่น",e:"🍣",bg:"#bbdefb",t:35,fee:25,r:4.7,m:[["ซูชิแซลมอน (6 ชิ้น)","🍣",180],["ราเมงทงคตสึ","🍜",160],["ข้าวหน้าเนื้อ","🍚",140]]},
+{id:4,n:"เบอร์เกอร์แอนด์โค",c:"ฟาสต์ฟู้ด",e:"🍔",bg:"#fff9c4",t:30,fee:20,r:4.5,m:[["ชีสเบอร์เกอร์","🍔",119],["เฟรนช์ฟรายส์","🍟",59],["ไก่ทอดกรอบ (3 ชิ้น)","🍗",99]]},
+{id:5,n:"ชานมไข่มุก 365",c:"เครื่องดื่ม",e:"🧋",bg:"#e1bee7",t:15,fee:10,r:4.9,m:[["ชานมไข่มุก","🧋",45],["ชาเขียวมัทฉะ","🍵",55],["กาแฟเย็น","☕",50]]},
+{id:6,n:"พิซซ่าบ้านสวน",c:"ฟาสต์ฟู้ด",e:"🍕",bg:"#c8e6c9",t:35,fee:30,r:4.4,m:[["พิซซ่าฮาวายเอี้ยน","🍕",259],["สปาเก็ตตี้คาโบนาร่า","🍝",149]]},
+{id:7,n:"ส้มตำแซ่บนัว",c:"อาหารไทย",e:"🥗",bg:"#dcedc8",t:20,fee:10,r:4.7,m:[["ส้มตำไทย","🥗",50],["ไก่ย่างคอหมูย่าง","🍖",120],["ข้าวเหนียว","🍙",10]]},
+{id:8,n:"ขนมหวานน้องใหม่",c:"ของหวาน",e:"🍰",bg:"#f8bbd0",t:25,fee:15,r:4.6,m:[["เค้กช็อกโกแลต","🍰",89],["ไอศกรีมกะทิ","🍨",45],["บัวลอยไข่หวาน","🍡",40]]}
+];
+const cats=["ทั้งหมด",...new Set(R.map(r=>r.c))];
+let cat="ทั้งหมด",cart={},cur=null;
+const $=s=>document.getElementById(s),fmt=n=>"฿"+n.toLocaleString("th-TH");
+const count=()=>Object.values(cart).reduce((a,l)=>a+l.q,0);
+function renderCats(){$("cats").innerHTML=cats.map(c=>`<button class="cat ${c===cat?"on":""}" data-c="${c}">${c}</button>`).join("");}
+function renderGrid(){
+ const q=$("q").value.trim();
+ const l=R.filter(r=>(cat==="ทั้งหมด"||r.c===cat)&&(!q||r.n.includes(q)||r.m.some(m=>m[0].includes(q))));
+ $("grid").innerHTML=l.length?l.map(r=>`<div class="rest" data-id="${r.id}"><div class="img" style="background:${r.bg}">${r.e}</div><div class="in"><b>${r.n}</b><span class="mu">⭐ ${r.r} · ${r.t} นาที · ค่าส่ง ${fmt(r.fee)}</span><br><span class="tag">${r.c}</span></div></div>`).join(""):`<p class="mu">ไม่พบร้านที่ค้นหา</p>`;
+}
+function open(h){$("sheet").innerHTML=h;$("ov").classList.add("show");}
+function close(){$("ov").classList.remove("show");}
+function menu(id){
+ cur=R.find(r=>r.id===id);
+ open(`<div class="sh"><h2>${cur.e} ${cur.n}</h2><button class="x" data-a="close">×</button></div><div class="mu">⭐ ${cur.r} · ${cur.t} นาที</div>`+cur.m.map((m,i)=>`<div class="item"><div class="e">${m[1]}</div><div class="t"><b>${m[0]}</b><div class="mu">${fmt(m[2])}</div></div><button class="add" data-add="${i}">+</button></div>`).join(""));
+}
+function add(i){
+ const m=cur.m[i],k=cur.id+"-"+i;
+ if(Object.keys(cart).length&&Object.values(cart)[0].rid!==cur.id){if(!confirm("ตะกร้ามีอาหารจากร้านอื่น ต้องการล้างและสั่งจากร้านนี้ไหม?"))return;cart={};}
+ cart[k]=cart[k]||{rid:cur.id,n:m[0],e:m[1],p:m[2],q:0};cart[k].q++;upd();
+}
+function upd(){$("cb").textContent="🛒 ตะกร้า ("+count()+")";}
+function showCart(){
+ const ks=Object.keys(cart);
+ if(!ks.length){open(`<div class="sh"><h2>ตะกร้าของฉัน</h2><button class="x" data-a="close">×</button></div><p class="mu">ยังไม่มีสินค้าในตะกร้า</p>`);return;}
+ const r=R.find(x=>x.id===cart[ks[0]].rid),sub=ks.reduce((a,k)=>a+cart[k].p*cart[k].q,0);
+ open(`<div class="sh"><h2>ตะกร้าจาก ${r.n}</h2><button class="x" data-a="close">×</button></div>`+ks.map(k=>`<div class="item"><div class="e">${cart[k].e}</div><div class="t"><b>${cart[k].n}</b><div class="mu">${fmt(cart[k].p)}</div></div><div class="qty"><button data-q="${k}" data-d="-1">−</button>${cart[k].q}<button data-q="${k}" data-d="1">+</button></div></div>`).join("")+`<div class="row"><span>ค่าอาหาร</span><span>${fmt(sub)}</span></div><div class="row"><span>ค่าจัดส่ง</span><span>${fmt(r.fee)}</span></div><div class="row"><b>รวมทั้งหมด</b><b>${fmt(sub+r.fee)}</b></div><button class="pay" data-a="pay">สั่งอาหาร</button>`);
+}
+document.addEventListener("click",e=>{
+ const t=e.target.closest("[data-c],[data-id],[data-add],[data-q],[data-a]");
+ if(e.target===$("ov"))return close();
+ if(e.target.id==="cb")return showCart();
+ if(!t)return;
+ if(t.dataset.c){cat=t.dataset.c;renderCats();renderGrid();}
+ else if(t.dataset.id)menu(+t.dataset.id);
+ else if(t.dataset.add!==undefined)add(+t.dataset.add);
+ else if(t.dataset.q){const k=t.dataset.q;cart[k].q+=+t.dataset.d;if(cart[k].q<=0)delete cart[k];upd();showCart();}
+ else if(t.dataset.a==="close")close();
+ else if(t.dataset.a==="pay"){cart={};upd();open(`<div class="done"><div style="font-size:4rem">🛵</div><h2>สั่งอาหารสำเร็จ!</h2><p class="mu">ร้านกำลังเตรียมอาหารของคุณ ไรเดอร์จะนำไปส่งในไม่ช้า</p><button class="pay" data-a="close">กลับหน้าหลัก</button></div>`);}
+});
+$("q").addEventListener("input",renderGrid);
+renderCats();renderGrid();
+</script>
+</body>
+</html>
